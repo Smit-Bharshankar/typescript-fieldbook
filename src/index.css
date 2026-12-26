@@ -1,0 +1,116 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap");
+
+:root {
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  color: #24362d;
+  background: #e8e7dd;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --sans: "DM Sans", "Segoe UI", sans-serif;
+  --serif: "Literata", Georgia, serif;
+  --mono: "DM Mono", Consolas, monospace;
+
+  --canvas: #e8e7dd;
+  --paper: #fbf9f1;
+  --ink: #26362d;
+  --muted: #85877c;
+  --muted-strong: #535c52;
+  --line: #dddace;
+  --line-soft: #e9e6db;
+  --forest: #355044;
+  --forest-soft: #617b66;
+  --gold: #b08248;
+  --gold-muted: #c9b38d;
+  --soft: #f1efe5;
+  --code-bg: #f1f0e8;
+  --code-head: #e9e8df;
+  --code-line: #dcdacd;
+  --code-ink: #36433a;
+  --code-muted: #7e8176;
+  --syntax-keyword: #80549a;
+  --syntax-type: #34758e;
+  --syntax-function: #9b6228;
+  --syntax-string: #587d46;
+  --syntax-number: #a95f32;
+  --syntax-comment: #8a8a7d;
+  --syntax-literal: #a64e55;
+  --syntax-property: #456b79;
+  --syntax-operator: #68766b;
+  --syntax-punctuation: #8a8b7f;
+  --rail-bg: #31483d;
+  --rail-ink: #f0eee2;
+  --rail-muted: #bdc7b8;
+  --rail-gold: #d2b77e;
+  --rail-line: rgba(231, 232, 215, .17);
+  --rail-active: rgba(242, 239, 222, .09);
+  --rail-active-line: rgba(210, 183, 126, .28);
+
+  color-scheme: light;
+}
+
+:root[data-theme="night"] {
+  color: #e7e5d9;
+  background: #111713;
+
+  --canvas: #111713;
+  --paper: #1b211d;
+  --ink: #e7e5d9;
+  --muted: #a1a99b;
+  --muted-strong: #c2c7b9;
+  --line: #3a443b;
+  --line-soft: #303a32;
+  --forest: #799078;
+  --forest-soft: #a0b29a;
+  --gold: #d0ad72;
+  --gold-muted: #78684d;
+  --soft: #252d26;
+  --code-bg: #151b17;
+  --code-head: #202821;
+  --code-line: #354137;
+  --code-ink: #e0e5d8;
+  --code-muted: #9da898;
+  --syntax-keyword: #c792ea;
+  --syntax-type: #82aaff;
+  --syntax-function: #89d6c5;
+  --syntax-string: #c3e88d;
+  --syntax-number: #f0a36b;
+  --syntax-comment: #819087;
+  --syntax-literal: #f78c9a;
+  --syntax-property: #9bd1de;
+  --syntax-operator: #c7cbbb;
+  --syntax-punctuation: #879187;
+  --rail-bg: #111a15;
+  --rail-ink: #e7e5d9;
+  --rail-muted: #9ca99c;
+  --rail-gold: #d0ad72;
+  --rail-line: rgba(231, 232, 215, .14);
+  --rail-active: rgba(224, 231, 215, .08);
+  --rail-active-line: rgba(208, 173, 114, .24);
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { min-width: 320px; scroll-behavior: smooth; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  font: 13px/1.5 var(--sans);
+}
+
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+::selection { color: var(--ink); background: color-mix(in srgb, var(--gold) 28%, transparent); }
+
+#root { min-height: 100vh; }
+
+@media (max-width: 760px) {
+  html { scroll-behavior: auto; }
+}
