@@ -369,19 +369,20 @@ kbd { font: 10px var(--mono); color: var(--muted); white-space: nowrap; }
   .rail-title-block .eyebrow { margin-bottom: 7px; font-size: 8px; }
   .rail-description { max-width: 390px; margin-top: 7px; font-size: 12px; }
   .rail-divider { display: none; }
-  .chapter-list { display: flex; gap: 5px; overflow-x: auto; padding: 0 1px 3px; scrollbar-width: thin; }
+  .chapter-list { display: flex; gap: 5px; overflow-x: auto; overflow-y: hidden; padding: 0 1px 3px; scrollbar-width: none; -ms-overflow-style: none; }
+  .chapter-list::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .chapter-link { min-width: 150px; min-height: 48px; padding: 6px 8px; grid-template-columns: 22px minmax(0, 1fr) 9px; }
   .chapter-link.quick-link { min-width: 170px; min-height: 48px; margin: 0; }
   .chapter-link.is-active::before { top: auto; right: 8px; bottom: -1px; left: 8px; width: auto; height: 2px; }
   .nav-section-label { display: none; }
   .rail-bottom { display: none; }
-  .reading-room { padding: 0 16px 34px; }
+  .reading-room { padding: 0 10px 28px; }
   .room-topline { min-height: 48px; }
   .book-status { display: none; }
   .room-tools { gap: 0; }
   .bookmark-button span { display: none; }
   .page-grid { display: block; }
-  .book-page { padding: 29px 21px 20px; border-inline: 0; }
+  .book-page { padding: 27px 14px 19px; border-inline: 0; }
   .article-heading { padding-top: 28px; }
   .article-heading h2 { font-size: clamp(39px, 9.5vw, 55px); }
   .review-heading h2 { font-size: clamp(58px, 16vw, 78px); }
@@ -389,8 +390,8 @@ kbd { font: 10px var(--mono); color: var(--muted); white-space: nowrap; }
   .lesson-section { grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding-block: 20px 23px; }
   .section-body h3 { font-size: 20px; }
   .section-body > p { font-size: 12px; }
-  .code-card pre { padding: 12px; }
-  .code-card code { font-size: 10px; }
+  .code-card pre { padding: 11px; overflow-x: hidden; }
+  .code-card code { display: block; font-size: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .site-footer { padding: 8px 16px; flex-wrap: wrap; justify-content: center; }
   .site-footer span:first-child { display: none; }
 }
