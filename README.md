@@ -17,8 +17,9 @@ npm run build
 
 ## What is inside
 
-- A newly written set of concise lessons covering inference, object shapes, functions, unions, narrowing, interfaces and classes, generics, utility types, and type-system boundaries.
+- Fifteen concise lessons: foundations, objects, functions, unions and intersections, narrowing, interfaces and classes, generics, utility types, type-system boundaries, modules and compiler settings, async and browser code, collections, advanced type tools, advanced functions and classes, and ecosystem interoperability.
 - A separate quick-review chapter that repeats common ideas with complete examples.
+- A collapsible book map with links to all lessons and their covered topics.
 - Search across lesson titles, explanations, tags, and code.
 - Bookmarks, reading progress, and theme preference stored in the browser.
 - Responsive layouts and light and night themes.

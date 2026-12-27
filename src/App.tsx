@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { lessons, plannedTopicGroups, quickReview } from "./content";
+import { completedTopicGroups, lessons, quickReview } from "./content";
 import "./App.css";
 
 type Theme = "light" | "night";
@@ -477,15 +477,15 @@ function App() {
                       <span className="book-map-summary-copy">
                         <span className="on-deck-mark">THE BOOK MAP · EDITION 01</span>
                         <strong>What’s here, and what comes next.</strong>
-                        <small>{lessons.length} notes in this edition · {plannedTopicGroups.length} planned chapters</small>
+                        <small>{lessons.length} notes in this edition · {completedTopicGroups.length} roadmap groups covered</small>
                       </span>
                       <span className="book-map-open-label">Open index <span className="book-map-chevron">⌄</span></span>
                     </summary>
                     <div className="book-map-content">
                     <div className="book-map-heading">
                       <div className="on-deck-mark">A SHORT CONTENTS PAGE</div>
-                      <h3 id="book-map-title">A learning path in progress.</h3>
-                      <p>The notes are written as you learn. This map keeps the full path visible without turning each page into a textbook chapter.</p>
+                      <h3 id="book-map-title">A compact map of the language.</h3>
+                      <p>The original roadmap is now covered. The notes stay compact, with a full explanation close by when you need one.</p>
                     </div>
                     <div className="roadmap-grid">
                       <section className="roadmap-column roadmap-current" aria-labelledby="current-topics-title">
@@ -500,9 +500,9 @@ function App() {
                           ))}
                         </div>
                       </section>
-                      <section className="roadmap-column roadmap-future" aria-labelledby="future-topics-title">
-                        <div className="roadmap-label" id="future-topics-title"><span className="roadmap-dot is-future" /> PLANNED FOR LATER <span>GROWING</span></div>
-                        {plannedTopicGroups.map((group) => (
+                      <section className="roadmap-column roadmap-covered" aria-labelledby="covered-roadmap-title">
+                        <div className="roadmap-label" id="covered-roadmap-title"><span className="roadmap-dot is-current" /> ROADMAP TOPICS COVERED <span>{completedTopicGroups.length} GROUPS</span></div>
+                        {completedTopicGroups.map((group) => (
                           <div className="planned-group" key={group.title}>
                             <h4>{group.title}</h4>
                             <ul>{group.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>

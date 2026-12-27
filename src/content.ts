@@ -619,6 +619,568 @@ console.log(resultMessage({ kind: "success", value: "Ready" }));`,
       },
     ],
   },
+  {
+    id: "modules-project",
+    number: "10",
+    chapter: "Project foundations",
+    title: "Make the project boundaries clear",
+    deck: "Modules, imports, and compiler settings",
+    description:
+      "TypeScript code lives in modules, and compiler settings decide how those modules are checked and emitted.",
+    tags: ["modules", "import", "export", "type-only import", "tsconfig", "strict"],
+    minutes: 6,
+    sections: [
+      {
+        title: "Export the types and values a module owns",
+        paragraphs: [
+          "An import or export makes a file a module. Keep a concept close to the file that owns it, then export only the parts other files need. With NodeNext module settings, use the runtime extension in relative import paths.",
+        ],
+        code: `// catalog.ts
+export type Chapter = {
+  id: number;
+  title: string;
+};
+
+export const firstChapter: Chapter = {
+  id: 1,
+  title: "Foundations",
+};
+
+// reader.ts
+import { firstChapter, type Chapter } from "./catalog.js";
+
+function describeChapter(chapter: Chapter): string {
+  return chapter.id + ". " + chapter.title;
+}
+
+console.log(describeChapter(firstChapter));`,
+        note: "The comments mark two separate files. `type Chapter` is removed from the JavaScript output; `firstChapter` is a runtime value and stays.",
+      },
+      {
+        title: "Keep the type checker strict",
+        paragraphs: [
+          "The project configuration belongs in `tsconfig.json`. Strict checking catches many mistakes near their source. `noUncheckedIndexedAccess` also makes an array lookup reflect that the requested position might not exist.",
+        ],
+        code: `{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "outDir": "./dist"
+  },
+  "include": ["src/**/*.ts"]
+}`, 
+        note: "Use settings that match the runtime or bundler. A browser app and a Node.js package can need different module and library settings.",
+      },
+      {
+        title: "Organize by responsibility",
+        paragraphs: [
+          "A small project can start with a source folder and a clear entry point. As it grows, group related code by the part of the program it serves: models, data access, user interface, or shared helpers.",
+          "Avoid creating a shared folder for code that has no real relationship. A useful module has one clear reason to change and a small public surface.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "async-browser-data",
+    number: "11",
+    chapter: "Everyday application code",
+    title: "Type the work at runtime boundaries",
+    deck: "Promises, browser APIs, and incoming data",
+    description:
+      "Async work has a result type, browser APIs have concrete interfaces, and data from the network must be checked before it is trusted.",
+    tags: ["Promise", "async", "await", "fetch", "DOM", "JSON", "runtime validation", "errors"],
+    minutes: 7,
+    sections: [
+      {
+        title: "An async function returns a promise",
+        paragraphs: [
+          "The return type of an async function is `Promise<Value>`. Inside the function, `await` gives you the resolved value. Prefer the sequential shape when each step depends on the result before it.",
+        ],
+        code: `type ChapterSummary = {
+  id: number;
+  title: string;
+};
+
+async function loadSummary(id: number): Promise<ChapterSummary> {
+  const response = await fetch("/api/chapters/" + id);
+
+  if (!response.ok) {
+    throw new Error("The chapter could not be loaded.");
+  }
+
+  const payload: unknown = await response.json();
+
+  if (
+    typeof payload === "object" &&
+    payload !== null &&
+    "id" in payload &&
+    typeof payload.id === "number" &&
+    "title" in payload &&
+    typeof payload.title === "string"
+  ) {
+    return { id: payload.id, title: payload.title };
+  }
+
+  throw new Error("The server returned an invalid chapter.");
+}
+
+async function showSummary(): Promise<void> {
+  try {
+    const summary = await loadSummary(10);
+    console.log(summary.title);
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      console.error(error.message);
+    } else {
+      console.error("An unexpected problem occurred.");
+    }
+  }
+}
+
+void showSummary();`,
+        note: "`response.json()` is not runtime validation. Assigning it to `unknown` forces the program to inspect the shape before relying on it.",
+      },
+      {
+        title: "Use the DOM types that match the element",
+        paragraphs: [
+          "The DOM library provides types for browser elements and events. A selector can still return `null`, so check the result before registering an event or reading a property.",
+        ],
+        code: `const titleInput = document.querySelector("#chapter-title");
+const preview = document.querySelector("#chapter-preview");
+
+if (titleInput instanceof HTMLInputElement && preview instanceof HTMLElement) {
+  titleInput.addEventListener("input", (event: Event) => {
+    const input = event.currentTarget;
+
+    if (input instanceof HTMLInputElement) {
+      preview.textContent = input.value;
+    }
+  });
+}`, 
+      },
+      {
+        title: "Model loading, success, and failure explicitly",
+        paragraphs: [
+          "A tagged union keeps data for each state together. It makes loading, success, and failure cases visible to the code that renders them, instead of relying on several unrelated booleans.",
+        ],
+        code: `type LoadResult<Value> =
+  | { status: "loading" }
+  | { status: "success"; value: Value }
+  | { status: "failure"; message: string };
+
+function resultLabel(result: LoadResult<string>): string {
+  switch (result.status) {
+    case "loading":
+      return "Loading";
+    case "success":
+      return "Loaded: " + result.value;
+    case "failure":
+      return "Could not load: " + result.message;
+  }
+}
+
+console.log(resultLabel({ status: "success", value: "Chapter 10" }));`,
+      },
+    ],
+  },
+  {
+    id: "collections-enums",
+    number: "12",
+    chapter: "Objects and collections",
+    title: "Choose the right shape for a collection",
+    deck: "Index signatures, maps, tuples, and enums",
+    description:
+      "Different collections make different promises about their keys, values, order, and allowed changes.",
+    tags: ["index signature", "Map", "Set", "readonly", "tuple", "enum", "literal union"],
+    minutes: 6,
+    sections: [
+      {
+        title: "Use an index signature for open-ended keys",
+        paragraphs: [
+          "An index signature describes objects whose keys are not known ahead of time but whose values share a type. If the keys are a known finite set, prefer `Record` or an explicit object type.",
+        ],
+        code: `type ScoreTable = {
+  [readerName: string]: number;
+};
+
+const scores: ScoreTable = {
+  Ari: 8,
+  Bo: 10,
+};
+
+function scoreFor(readerName: string): number | undefined {
+  return scores[readerName];
+}
+
+console.log(scoreFor("Ari"));`,
+        note: "With `noUncheckedIndexedAccess`, reading an unknown key can produce `undefined`. Check for it before treating the result as present.",
+      },
+      {
+        title: "Map and Set express collection intent",
+        paragraphs: [
+          "A `Map` stores key-value pairs and allows keys of types beyond strings. A `Set` stores unique values. Add their type arguments so reads and writes stay useful to the checker.",
+        ],
+        code: `const pageByTopic = new Map<string, number>();
+pageByTopic.set("generics", 38);
+
+const page = pageByTopic.get("generics");
+if (page !== undefined) {
+  console.log(page.toFixed(0));
+}
+
+const completedTopics = new Set<string>();
+completedTopics.add("objects");
+completedTopics.add("objects");
+
+console.log(completedTopics.size);`,
+      },
+      {
+        title: "Make fixed sequences readonly",
+        paragraphs: [
+          "Readonly arrays tell callers they may read items but cannot change the collection through that reference. A readonly tuple keeps a fixed position and type for each item.",
+        ],
+        code: `function formatCoordinates(point: readonly [number, number]): string {
+  const [x, y] = point;
+  return "(" + x.toFixed(0) + ", " + y.toFixed(0) + ")";
+}
+
+const origin: readonly [number, number] = [0, 0];
+const chapterPages: readonly number[] = [12, 24, 38];
+
+console.log(formatCoordinates(origin));
+console.log(chapterPages.length);`,
+      },
+      {
+        title: "Consider a literal union before an enum",
+        paragraphs: [
+          "Enums create a runtime object as well as a type. For a small set of string choices, a literal union is often simpler and keeps the values close to the data being modeled.",
+        ],
+        code: `type ReadingMode = "study" | "review" | "reference";
+enum PublicationState {
+  Draft = "draft",
+  Published = "published",
+}
+
+function modeLabel(mode: ReadingMode): string {
+  if (mode === "study") {
+    return "Study mode";
+  }
+
+  if (mode === "review") {
+    return "Review mode";
+  }
+
+  return "Reference mode";
+}
+
+function publicationLabel(state: PublicationState): string {
+  if (state === PublicationState.Published) {
+    return "Published";
+  }
+
+  return "Draft";
+}
+
+console.log(modeLabel("review"));
+console.log(publicationLabel(PublicationState.Published));`,
+        note: "Use an enum when its runtime object or named members are useful to the program. Do not add one just to avoid writing a short union.",
+      },
+    ],
+  },
+  {
+    id: "advanced-type-tools",
+    number: "13",
+    chapter: "Reusable type tools",
+    title: "Build a type from another type",
+    deck: "Utility, mapped, conditional, and template types",
+    description:
+      "Type operators can derive related shapes and keep a family of data contracts in sync as the source type changes.",
+    tags: ["Required", "Readonly", "Exclude", "Extract", "Parameters", "ReturnType", "Awaited", "mapped", "conditional", "template literal", "satisfies"],
+    minutes: 8,
+    sections: [
+      {
+        title: "Use utilities for common transformations",
+        paragraphs: [
+          "`Required` and `Readonly` change property modifiers. `Exclude` removes union members, while `Extract` keeps matching members. These are built-in type transformations; they do not change values at runtime.",
+        ],
+        code: `type Draft = {
+  title?: string;
+  published?: boolean;
+};
+
+type CompleteChapter = Required<Draft>;
+type LockedChapter = Readonly<CompleteChapter>;
+
+type Status = "draft" | "published" | "archived";
+type PublicStatus = Exclude<Status, "draft">;
+type FinishedStatus = Extract<Status, "published" | "archived">;
+
+const chapter: LockedChapter = {
+  title: "Type transformations",
+  published: true,
+};
+
+const status: PublicStatus = "published";
+const finished: FinishedStatus = "archived";
+
+console.log(chapter.title, status, finished);`,
+      },
+      {
+        title: "Derive the inputs and result of a function",
+        paragraphs: [
+          "`Parameters` extracts a function's parameter tuple, `ReturnType` extracts its return type, and `Awaited` unwraps the resolved value of a promise type.",
+        ],
+        code: `async function loadChapter(id: number): Promise<{ id: number; title: string }> {
+  return {
+    id,
+    title: "Type transformations",
+  };
+}
+
+type LoadArguments = Parameters<typeof loadChapter>;
+type LoadedChapter = Awaited<ReturnType<typeof loadChapter>>;
+
+const argumentsForLoad: LoadArguments = [13];
+const loadedChapter: LoadedChapter = {
+  id: 13,
+  title: "Type transformations",
+};
+
+console.log(argumentsForLoad[0], loadedChapter.title);`,
+      },
+      {
+        title: "Mapped types transform each property",
+        paragraphs: [
+          "A mapped type iterates through the keys of another type. It is useful for small, repeatable transformations that built-in utility types do not already provide.",
+        ],
+        code: `type Chapter = {
+  id: number;
+  title: string;
+  published: boolean;
+};
+
+type ChangeFlags<Value> = {
+  [Key in keyof Value]?: boolean;
+};
+
+const changed: ChangeFlags<Chapter> = {
+  title: true,
+};
+
+console.log(changed.title);`,
+      },
+      {
+        title: "Conditional types choose from a relationship",
+        paragraphs: [
+          "A conditional type tests a type relationship with `extends`. `infer` can capture a part of the matched type for use in the result.",
+        ],
+        code: `type ElementOf<Value> = Value extends readonly (infer Item)[] ? Item : never;
+
+type ChapterTitle = ElementOf<readonly string[]>;
+type ChapterPage = ElementOf<readonly number[]>;
+
+const title: ChapterTitle = "Type transformations";
+const page: ChapterPage = 13;
+
+console.log(title, page);`,
+      },
+      {
+        title: "Template literal types describe string patterns",
+        paragraphs: [
+          "Template literal types combine string literals and other types into new string unions. The `satisfies` operator checks that a value fits a type while preserving the value's more specific inferred type.",
+        ],
+        code: `type ChapterId = "objects" | "functions";
+type ChapterRoute = "/chapters/" | "/review/";
+type ChapterPath = \`\${ChapterRoute}\${ChapterId}\`;
+
+const chapterPaths = {
+  objects: "/chapters/objects",
+  functions: "/chapters/functions",
+} satisfies Record<ChapterId, ChapterPath>;
+
+console.log(chapterPaths.objects);`,
+      },
+    ],
+  },
+  {
+    id: "advanced-functions-classes",
+    number: "14",
+    chapter: "Functions and classes",
+    title: "Handle the patterns behind the basics",
+    deck: "Overloads, assertions, this, and inheritance",
+    description:
+      "A few specialized function and class features help when a simple signature or object shape cannot express the full contract.",
+    tags: ["overload", "assertion function", "this", "inheritance", "abstract", "static", "protected"],
+    minutes: 7,
+    sections: [
+      {
+        title: "Use overloads for distinct call shapes",
+        paragraphs: [
+          "An overload gives callers a precise signature for each supported input shape. The implementation signature must handle every overload, but callers only see the overload signatures.",
+        ],
+        code: `function describe(value: string): string;
+function describe(value: number): string;
+function describe(value: string | number): string {
+  if (typeof value === "string") {
+    return "Text: " + value;
+  }
+
+  return "Number: " + value.toFixed(0);
+}
+
+console.log(describe("chapter"));
+console.log(describe(14));`,
+      },
+      {
+        title: "Assertion functions validate and narrow",
+        paragraphs: [
+          "An assertion function either returns normally after establishing a fact or throws. Its `asserts` return type tells TypeScript what must be true after the call.",
+        ],
+        code: `function assertIsString(value: unknown): asserts value is string {
+  if (typeof value !== "string") {
+    throw new Error("Expected a string.");
+  }
+}
+
+function printUppercase(value: unknown): void {
+  assertIsString(value);
+  console.log(value.toUpperCase());
+}
+
+printUppercase("Fieldnote");`,
+      },
+      {
+        title: "Type the this parameter when a method needs its receiver",
+        paragraphs: [
+          "A TypeScript `this` parameter is checked by the compiler and erased from emitted JavaScript. It can make a method's receiver requirement explicit, especially when the method is passed around as a callback.",
+        ],
+        code: `type Counter = {
+  value: number;
+  increase(this: Counter, amount: number): number;
+};
+
+const counter: Counter = {
+  value: 0,
+  increase(this: Counter, amount: number): number {
+    this.value += amount;
+    return this.value;
+  },
+};
+
+console.log(counter.increase(2));`,
+      },
+      {
+        title: "Use abstract and protected members for shared class behavior",
+        paragraphs: [
+          "An abstract class can provide shared implementation while requiring subclasses to fill in abstract members. A protected member is available inside the class and its subclasses, but not on instances from outside.",
+        ],
+        code: `abstract class BookEntry {
+  protected constructor(
+    public readonly id: number,
+    protected title: string,
+  ) {}
+
+  abstract describe(): string;
+}
+
+class ChapterEntry extends BookEntry {
+  static createdCount = 0;
+
+  constructor(id: number, title: string, public page: number) {
+    super(id, title);
+    ChapterEntry.createdCount += 1;
+  }
+
+  describe(): string {
+    return this.title + " starts on page " + this.page;
+  }
+}
+
+const entry = new ChapterEntry(14, "Functions and classes", 64);
+console.log(entry.describe());
+console.log(ChapterEntry.createdCount);`,
+        note: "Prefer composition and small interfaces when inheritance does not express a real shared relationship.",
+      },
+    ],
+  },
+  {
+    id: "ecosystem",
+    number: "15",
+    chapter: "Working with the ecosystem",
+    title: "Give JavaScript and libraries useful types",
+    deck: "Declarations, interoperability, and practical debugging",
+    description:
+      "TypeScript can work with typed packages, plain JavaScript, and libraries that need a small declaration file to describe their public API.",
+    tags: ["declaration file", "DefinitelyTyped", "JavaScript", "JSDoc", "library types", "migration", "debugging"],
+    minutes: 7,
+    sections: [
+      {
+        title: "A declaration file describes code that already exists",
+        paragraphs: [
+          "A `.d.ts` file supplies compile-time information for JavaScript code that has no types. It describes the interface; it does not implement or load the JavaScript. Prefer types shipped by a package, then a community `@types` package, before writing a local declaration.",
+        ],
+        code: `// legacy-format.d.ts
+declare module "legacy-format" {
+  export function formatTitle(value: string): string;
+}
+
+// reader.ts
+import { formatTitle } from "legacy-format";
+
+const heading = formatTitle("Working with libraries");
+console.log(heading);`,
+        note: "The comments show separate files. A local declaration should describe the real JavaScript API accurately; an incorrect declaration can hide runtime errors.",
+      },
+      {
+        title: "Adopt JavaScript gradually",
+        paragraphs: [
+          "TypeScript can check JavaScript files when `allowJs` and `checkJs` are enabled. JSDoc annotations give JavaScript functions useful types before a file is converted to TypeScript.",
+        ],
+        code: `// greeting.js
+/**
+ * Builds a greeting for one reader.
+ * @param {string} name
+ * @returns {string}
+ */
+export function greet(name) {
+  return "Hello, " + name + ".";
+}
+
+// main.js
+import { greet } from "./greeting.js";
+
+console.log(greet("Mira"));`,
+      },
+      {
+        title: "Trust a library's declared API, not undocumented guesses",
+        paragraphs: [
+          "When a package includes types, import the values and types it actually exports. If the package's type definitions are missing or inaccurate, check its documentation and version before adding a local declaration.",
+          "Avoid casting a library result to the type you hoped it would return. Validate uncertain data at the boundary and keep the result typed as `unknown` until that validation succeeds.",
+        ],
+      },
+      {
+        title: "Debug the first useful error",
+        paragraphs: [
+          "Read the earliest relevant TypeScript diagnostic and follow the value back to its source. A strict error often points to an assumption the program has not actually proved, such as a missing array item or a nullable lookup.",
+          "For a gradual migration, keep each step small: type one boundary, fix the errors it exposes, and then move inward. Do not silence a whole file with `any` just to make the error count disappear.",
+        ],
+        code: `const chapterTitles: string[] = ["Foundations", "Functions"];
+const requestedIndex = 3;
+const requestedTitle = chapterTitles[requestedIndex];
+
+if (requestedTitle === undefined) {
+  console.log("There is no chapter at that index.");
+} else {
+  console.log(requestedTitle.toUpperCase());
+}`, 
+        note: "With `noUncheckedIndexedAccess`, the lookup type includes `undefined`; the branch makes the use safe instead of hiding the possibility.",
+      },
+    ],
+  },
 ];
 
 export type ReviewCard = {
@@ -743,7 +1305,7 @@ console.log(card.title);`,
   },
 ];
 
-export const plannedTopicGroups = [
+export const completedTopicGroups = [
   {
     title: "Project foundations",
     topics: ["Modules and import/export", "Type-only imports", "Project structure", "tsconfig and strict settings"],
